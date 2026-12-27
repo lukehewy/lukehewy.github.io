@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is Room 308 ready? | Canaan Robotics</title>
+<meta name="description" content="Try an interactive hotel maintenance example. Follow a repair across shifts and see how the front desk knows when a room is ready.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M44%2012%2024%20.7%203.5%2012.5v23L24%2047.3%2044%2036l-8.3-4.8L24%2038%2011.6%2030.8V17.2L24%2010l11.7%206.8Z%22%20fill%3D%22%23f04b15%22%2F%3E%3Cpath%20d%3D%22M32.8%2018.6%2024%2013.5l-9%205.2v10.6l9%205.2%208.8-5.1-8.9-5.2Z%22%20fill%3D%22%23f04b15%22%2F%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182532;--soft:#536474;--pale:#eef3f7;--orange:#cc3c0e;--green:#087559;--line:#d4dee5;--navy:#142536}
+body{margin:0;font:normal 1rem/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#f5f7f9;-webkit-font-smoothing:antialiased}
+body,button{letter-spacing:-.012em}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+main,header>div,footer{width:min(91%,1120px);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>div,.brand,.top,.footline,.label,.desk,.status,button,.intro,.contact,.logtitle,.btns{display:flex;align-items:center}
+header>div,.top,.desk,.intro,.contact,.logtitle,.footline{justify-content:space-between;gap:1.1rem}
+header>div{height:4.6rem}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:#ad320a}
+.brand{gap:.51rem;font-weight:700;letter-spacing:-.045em;font-size:1.42rem;text-decoration:none;color:#11151b}
+.brand svg{width:1.64em;height:1.64em}
+header a:last-child{font-size:.94rem;font-weight:600}
+button{font:inherit;justify-content:center;cursor:pointer;gap:.42rem;padding:0;border:0;border-radius:7px;min-height:44px;font-weight:600;background:none;color:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2690e6;outline-offset:4px}
+.intro{padding:clamp(1.75rem,4vw,3.3rem) 0 1.7rem;align-items:end}
+.label{font-size:.8125rem;letter-spacing:.117em;font-weight:700;text-transform:uppercase;line-height:1.35;gap:.72rem;color:var(--soft)}
+.intro .label:before{content:"";height:3px;width:1.9rem;background:#f04b15}
+h1{font-size:clamp(2.25rem,4.15vw,3.54rem);font-weight:600;letter-spacing:-.057em;line-height:1.06;margin:.7rem 0}
+h1 span{color:#e74310}
+.intro p,.contact p{color:#435568;max-width:66ch;font-size:1.0625rem}
+.reset{flex-shrink:0;padding:0 .45rem;color:#40556a;font-size:.925rem}
+.reset:hover{color:var(--orange)}
+button svg{width:18px;height:18px}
+.board{background:#fff;box-shadow:0 12px 32px -23px #0c203640,0 0 0 1px #dce2e9;border-radius:16px;overflow:hidden}
+.work{display:grid;grid-template-columns:43% 57%}
+.room{background:var(--navy);color:white;display:flex;flex-direction:column;padding:1.55rem 1.85rem 1.45rem;--highlight:#ff8a54;--haze:#ff946022}
+.room.verified{--highlight:#60e0be;--haze:#4ce5b420}
+.room .label{color:#b2c4d4}
+.room b{font-size:1.16rem;letter-spacing:-.02em}
+.status{font-weight:650;gap:.47rem;color:var(--highlight);font-size:.975rem}
+.status:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.map{display:block;width:100%;height:auto;max-height:249px;margin:auto;overflow:visible}
+.desk{border-top:1px solid #394a59;padding-top:.9rem;gap:.8rem;align-items:start}
+.desk>div:last-child{text-align:right}
+.desk small{display:block;color:#bacbd8;font-size:.875rem;margin-bottom:.18rem}
+.desk strong{font-size:1rem;font-weight:600}
+.instruction{display:flex;flex-direction:column;min-width:0;padding:clamp(1.7rem,3vw,2.6rem)}
+.eyeline{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.eyeline .label{color:#a63610}
+#clock{font:600 .95rem/1.3 ui-monospace,monospace;color:#506175}
+h2{font-size:clamp(1.72rem,2.35vw,2.07rem);line-height:1.14;letter-spacing:-.041em;font-weight:650}
+#title{margin-top:1rem}
+#prompt{margin:.65rem 0 1.15rem;color:#415365;max-width:53ch}
+.note{padding:.82rem 1.1rem;background:#f2f6f9;border-left:3px solid #93a8bb;color:#263c50;font-size:1rem;line-height:1.42;margin-bottom:1.1rem}
+.note strong{display:block;color:#476079;font-size:.875rem;margin-bottom:.25rem;font-weight:650}
+.btns{gap:.6rem;flex-wrap:wrap;margin-top:auto}
+.primary,.secondary,.mail{padding:.78rem 1.27rem;border-radius:8px;line-height:1.32;font-weight:600}
+.primary{background:var(--orange);color:white}
+.primary:hover{background:#ad320a}
+.secondary{box-shadow:inset 0 0 0 1px #9aaaae}
+.secondary:hover{background:var(--pale)}
+.history{padding:1.2rem 1.8rem 1.6rem;border-top:1px solid var(--line)}
+.logtitle h3{font-size:1.05rem;letter-spacing:-.025em}
+.logtitle span{font-size:.875rem;color:var(--soft)}
+ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin-top:1.15rem}
+li{position:relative;color:#5f707f;padding-right:.65rem;font-size:.9rem;line-height:1.32}
+li:before{content:"";height:2px;background:#d7e0e8;position:absolute;top:6px;left:3px;right:-4px}
+li:last-child:before{display:none}
+li:after{content:"";display:block;background:#fff;box-shadow:0 0 0 4px #fff;border:2px solid #a9b8c5;border-radius:50%;width:10px;height:10px;position:absolute;top:0;left:0}
+li b{display:block;color:#566b7e;margin:1.48rem 0 .2rem;font-size:.96rem;font-weight:600}
+li.done:after,li.done:before{background:#188269;border-color:#188269}
+li.done b{color:var(--green)}
+li.active:after{background:#df4510;border-color:#df4510}
+li.active b{color:#a93711}
+li span{font-size:.875rem}
+.caption{margin:1rem 0 1.7rem;color:#566777;font-size:.9rem;display:flex;align-items:baseline;gap:.55rem}
+.caption svg{flex-shrink:0;align-self:flex-start;margin-top:.14rem}
+.contact{padding:1.75rem 0 1rem;border-top:1px solid var(--line)}
+.contact h2{font-size:1.52rem}
+.contact p{margin-top:.45rem;font-size:1rem}
+.mail{background:var(--ink);text-decoration:none;color:#fff;white-space:nowrap;display:inline-block;text-align:center}
+.mail:hover{background:#35485a;color:white}
+.footline{font-size:.88rem;padding:.8rem 0 2.2rem;color:#506175}
+[hidden]{display:none!important}
+@media(max-width:940px){.room{padding:1.25rem}.intro{align-items:start}.desk{flex-wrap:wrap}.top{flex-wrap:wrap;gap:.3rem}.work{grid-template-columns:41% 59%}.btns button{font-size:.96rem;padding:.75rem .94rem}.history{padding:1.2rem}.contact{align-items:start;flex-direction:column}.reset{margin-top:1rem}.desk strong{font-size:.95rem}}
+@media(max-width:735px){
+header>div{height:3.7rem;gap:.4rem}.brand{font-size:1.12rem;gap:.32rem}header a:last-child{font-size:.875rem}
+.intro{position:relative;display:block;padding:1.5rem 0 1.12rem}.intro .label{letter-spacing:.065em;font-size:.76rem;gap:.45rem}.intro .label:before{width:1.25rem}
+.reset{position:absolute;right:0;top:.61rem;font-size:.88rem;margin:0;padding:0 .15rem}
+h1{text-wrap:balance;font-size:clamp(1.68rem,6.62vw,2.4rem);margin:.62rem 0 .5rem}.intro p{font-size:1rem;line-height:1.38}
+.work{grid-template-columns:1fr}.room{position:relative;display:block;padding:1rem 1.16rem;min-height:8.5rem}.room .top{align-items:start;flex-direction:column;gap:.18rem}
+.room .label{font-size:.8rem}.map{position:absolute;right:3%;top:0;height:100%;width:45%}
+.desk{display:block;margin:.38rem 0 0;padding:0;border:0;max-width:52%}.desk>div:last-child{text-align:left}.desk small{display:inline;font-size:.875rem}.desk small:after{content:" · "}.desk strong{font-size:.9rem}.desk>div{line-height:1.3;margin-top:.15rem}
+.instruction{padding:1.3rem 1.1rem 1.2rem}.eyeline .label{font-size:.8rem}#title{margin-top:.6rem;font-size:1.58rem}#prompt{margin:.55rem 0 .85rem;line-height:1.4}.note{padding:.68rem .8rem;margin-bottom:.95rem}.btns button{flex:1 1 135px;padding:.7rem .6rem;min-height:48px}.history{padding:1.08rem 1.16rem 1.32rem}
+ol{display:block;margin-top:.92rem}li{padding:0 0 .95rem 1.7rem;display:flex;justify-content:space-between;align-items:baseline;gap:.4rem}li:last-child{padding-bottom:0}
+li b{margin:0;font-size:.93rem}li span{text-align:right}li:before{inset:9px auto -5px 6px;width:2px;height:auto}li:after{top:.22rem}
+.caption{margin:.9rem 0 1.4rem;font-size:.875rem}.contact{padding-top:1.3rem;gap:1rem}.footline{align-items:start;flex-direction:column;gap:.4rem}
+}
+@media(max-width:355px){.brand{font-size:1rem}header a:last-child{font-size:.8rem}.room{padding:.92rem}.map{width:41%}.intro .label{letter-spacing:.03em}.intro .label:before{display:none}}
+</style></head>
+<body>
+<header><div><a href="https://canaanrobotics.ca/" class="brand"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M44 12 24 .7 3.5 12.5v23L24 47.3 44 36l-8.3-4.8L24 38 11.6 30.8V17.2L24 10l11.7 6.8Z" fill="#f04b15"/><path d="M32.8 18.6 24 13.5l-9 5.2v10.6l9 5.2 8.8-5.1-8.9-5.2Z" fill="#f04b15"/></svg>Canaan Robotics</a><a href="#contact">Get in touch</a></div></header>
+<main>
+<section class="intro" aria-labelledby="question"><div>
+<div class="label">Hotel operations demo</div>
+<h1 id="question">Is Room 308 ready for check&#8209;in<span>?</span></h1>
+<p>A guest arrives at 3 PM. Follow one repair through a shift change and decide when the front desk can offer the room.</p></div>
+<button class="reset" id="reset"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>Restart</button></section>
+<section class="board" aria-label="Simulated repair and handover">
+<div class="work">
+<figure class="room">
+<div class="top"><div class="label">Room 308</div><div class="status" id="roomStatus">On hold</div></div>
+<svg class="map" role="img" aria-labelledby="planLabel" viewBox="0 0 408 248" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title id="planLabel">Floor plan of the example room, showing the air conditioner by the window</title>
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#71869b" opacity=".32"/></pattern>
+<pattern id="tiles" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#617d96" opacity=".55"/></pattern>
+</defs>
+<rect width="408" height="248" fill="url(#dots)"/>
+<g stroke="#91a4b6" stroke-width="1.35">
+<path d="M35 24H370V220H35Z" fill="#1a3043" fill-opacity=".78" stroke="none"/>
+<path d="M35 24V143H143V24Z" fill="url(#tiles)"/>
+<rect x="45" y="33" width="88" height="33" rx="4" fill="#233b50"/><rect x="50" y="38" width="77" height="23" rx="11"/>
+<circle cx="59" cy="49" r="2"/><path d="M45 79h14v22H45ZM59 81h9a9 9 0 0 1 0 18h-9" fill="#304961"/>
+<path d="M143 111a32 32 0 0 1-32 32h32" />
+<rect x="113" y="74" width="23" height="30" rx="2"/><ellipse cx="125" cy="89" rx="7" ry="9"/>
+<rect x="161" y="35" width="22" height="24" rx="2"/><circle cx="172" cy="47" r="6"/>
+<rect x="285" y="35" width="22" height="24" rx="2"/><circle cx="296" cy="47" r="6"/>
+<rect x="191" y="35" width="86" height="108" rx="5" fill="#243f58"/>
+<rect x="197" y="40" width="34" height="19" rx="4"/><rect x="237" y="40" width="34" height="19" rx="4"/>
+<path d="M191 69h86m-86 9h86M196 82v55h76V82"/>
+<path d="M39 159h43a43 43 0 0 1-43 43" />
+<path d="M99 200h67v18H99Zm0 0 33 17 34-17"/>
+<rect x="210" y="201" width="96" height="16" rx="2"/><path d="M243 200V187Q258 179 273 187V200"/>
+<path d="M318 176q-1-7 6-9l17-6q8-2 10 5l6 17q2 7-5 10l-18 6q-8 2-10-5Z" fill="#263d50"/>
+<circle cx="341" cy="139" r="11"/>
+<path d="M35 159V24H370V52M370 120V220H35V202M35 143H97M143 24V111" stroke="#d1dce6" stroke-width="4.6"/>
+<path d="M367 52v68m6-68v68M367 86h6"/>
+</g>
+<circle cx="345" cy="84" r="31" fill="var(--haze)" stroke="var(--highlight)" stroke-width="1.6" stroke-dasharray="3 4"/>
+<rect x="335" y="63" width="20" height="42" stroke="var(--highlight)" fill="#172734" rx="3" stroke-width="2"/>
+<path d="M341 70v28m4-28v28m4-28v28" stroke="var(--highlight)" stroke-width="1.6"/>
+<path d="M330 104 299 158h-24" stroke="var(--highlight)" stroke-width="1.6"/>
+<text x="267" y="164" font-family="Arial,sans-serif" font-weight="700" font-size="17" text-anchor="end" fill="var(--highlight)">A/C</text>
+</svg>
+<figcaption class="desk"><div><small>Next up</small><strong id="owner">Housekeeping</strong></div><div><small>Arrival</small><strong>3:00 PM</strong></div></figcaption>
+</figure>
+<div class="instruction" aria-live="polite" aria-atomic="true">
+<div class="eyeline"><span class="label" id="role"></span><span id="clock"></span></div>
+<h2 id="title"></h2><p id="prompt"></p><div class="note"><strong id="noteLabel"></strong><span id="note"></span></div>
+<div class="btns"><button class="primary" id="next"></button><button class="secondary" id="alternate" hidden></button></div>
+</div>
+</div>
+<div class="history">
+<div class="logtitle"><h3>Shift record</h3><span id="logState">Sample data</span></div>
+<ol id="path"></ol>
+</div>
+</section>
+<noscript>Enable JavaScript to step through the repair.</noscript>
+<p class="caption"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="10" cy="10" r="9"/><path d="M10 9v6m0-10v2"/></svg>Interactive example from a custom hotel software project. All names, times and events are fictional. The assistant uses scripted examples. This demo has no connection to hotel systems or a live AI service.</p>
+<section class="contact" id="contact"><div><h2>What would you like your software to do?</h2>
+<p>Tell us about a new application, an older system you want to improve, or a task you would like to automate.</p></div>
+<a class="mail" href="mailto:info@canaanrobotics.ca?subject=Custom%20software%20for%20our%20team&amp;body=Today%20our%20team%20...%0AWe%20would%20like%20to%20...">Discuss a project</a></section>
+</main>
+<footer class="footline"><a href="https://canaanrobotics.ca/">Canaan Robotics · Ontario, Canada</a><a href="mailto:info@canaanrobotics.ca">info@canaanrobotics.ca</a></footer>
+<script>
+'use strict';
+const steps = {
+ report: {
+  role:'Housekeeping',time:'1:40 PM',status:'On hold',stage:0,
+  title:'The room feels warm',
+  prompt:'Cleaning is done. The air conditioner runs but fails to cool the room. Review the draft for the manager.',
+  noteLabel:'Assistant draft · example',note:'Room 308 · Air conditioning. Check cooling before the 3 PM arrival. Keep the room on hold.',
+  next:['Send work order','assign']
+ },
+ assign:{
+  role:'Duty manager',time:'1:45 PM',status:'On hold',stage:1,
+  title:'Who will take it from here?',
+  prompt:'The morning team leaves at 2 PM. Assign the open repair to Alex on the incoming maintenance shift.',
+  noteLabel:'Shift handover · ticket 308-A',note:'Housekeeping reported weak cooling at 1:40 PM. Alex is due at 2 PM. The front desk is waiting for clearance.',
+  next:['Assign to Alex','repair']
+ },
+ repair:{
+  role:'Maintenance',owner:'Alex',time:'2:05 PM',status:'In progress',stage:2,
+  title:'Can Alex finish the repair?',
+  prompt:'Alex has picked up the work order. Choose what happened during the service visit.',
+  noteLabel:'Two possible outcomes',note:'The unit cools after a reset, or a replacement part is needed. Either way, the manager needs an update.',
+  next:['Cooling restored','verify'],alt:['Part needed','blocked']
+ },
+ verify:{
+  role:'Duty manager',time:'2:25 PM',stage:3,status:'Awaiting check',
+  title:'The repair is done. Is the room ready?',
+  prompt:'Alex reports that cooling is back. Check the room before you give the front desk clearance.',
+  noteLabel:'Inspection note · 2:25 PM',note:'The room has cooled to 22 °C. Housekeeping is complete. The manager can now clear the room or ask for a second check.',
+  next:['Confirm room ready','ready'],alt:['Ask for a recheck','recheck']
+ },
+ recheck:{
+  role:'Maintenance',owner:'Alex',time:'2:35 PM',status:'Rechecking',stage:2,
+  title:'Check the cooling again',
+  prompt:'The manager has kept Room 308 on hold. Alex runs the unit for another ten minutes.',
+  noteLabel:'Follow-up visit',note:'Choose whether the room stayed cool or the air conditioner stopped again.',
+  next:['Cooling confirmed','confirm'],alt:['Part needed','lateblock']
+ },
+ confirm:{
+  role:'Duty manager',time:'2:40 PM',status:'Awaiting check',stage:3,
+  title:'Review the second check',
+  prompt:'Alex has confirmed the cooling held. You inspect the room and confirm that housekeeping is complete.',
+  noteLabel:'Follow-up · 2:40 PM',note:'The room is still at 22 °C. The front desk is waiting for your decision.',
+  next:['Confirm room ready','late']
+ },
+ blocked:{
+  role:'Duty manager',time:'2:25 PM',status:'On hold',stage:3,
+  title:'The part will arrive tomorrow',
+  prompt:'Leave the work order open. The front desk needs time to find another room before the guest arrives.',
+  noteLabel:'Assistant handover · example',note:'Alex is waiting for a part. Keep 308 off the arrivals list. Ask the front desk to check other rooms.',
+  next:['Alert the front desk','hold']
+ },
+ ready:{
+  role:'Front desk',time:'2:25 PM',status:'Ready for check-in',stage:4,cleared:true,
+  title:'Room 308 is ready',
+  prompt:'The manager cleared the room 35 minutes before arrival. The desk can now offer it to the guest.',
+  noteLabel:'Shift summary · closed',note:'Housekeeping reported the issue. Alex restored cooling. The manager inspected the room and confirmed it was ready.',
+  next:['Try a delay','blocked'],alt:['Start over','report']
+ },
+ hold:{
+  role:'Front desk',time:'2:25 PM',stage:4,status:'On hold',owner:'Front desk',
+  title:'Find an alternative room',
+  prompt:'The desk can look for another room now. Room 308 stays on hold and the repair stays open for the next shift.',
+  noteLabel:'Shift summary · open',note:'Alex will follow up on the part tomorrow. A manager must inspect Room 308 after the repair before the desk can offer it.',
+  next:['Try a successful repair','verify'],alt:['Start over','report']
+ }
+};
+steps.late = {...steps.ready,time:'2:40 PM',prompt:'The second check passed. The manager cleared the room 20 minutes before arrival. The desk can now offer it to the guest.',next:['Try a delay','lateblock']};
+steps.lateblock = {...steps.blocked,time:'2:40 PM',next:['Alert the front desk','latehold']};
+steps.latehold = {...steps.hold,time:'2:40 PM',next:['Try a successful repair','confirm']};
+const el = id => document.getElementById(id);
+function show(key,focus=true){
+ const step=steps[key];
+ const delay=['blocked','lateblock','hold','latehold'].includes(key);
+ const again=['recheck','confirm','late','lateblock','latehold'].includes(key);
+ const history=[
+  ['Report','1:40 PM · Sent'],
+  ['Assignment','1:45 PM · Alex'],
+  ['Repair',again?'2:35 PM':'2:05 PM'],
+  ['Manager check',step.time],
+  ['Front desk',delay?'Find another room':'Ready for guest']
+ ];
+ const current=['Review draft','Unassigned',again?'Second check':'Alex on shift',delay?'Hold room':'Inspect room',history[4][1]];
+ if(step.stage>2)history[2][1]=delay?'Part needed':again?'Checked twice':'Cooling restored';
+ if(step.stage===4)history[3][1]=step.time+(delay?' · Held':' · Cleared');
+ for(const id of ['role','title','prompt','noteLabel','note'])el(id).textContent=step[id];
+ el('roomStatus').textContent=step.status;
+ el('owner').textContent=step.owner||step.role;
+ el('clock').textContent=step.time;
+ el('logState').textContent=step.stage===4?(delay?'Repair open':'Repair closed'):'Sample data';
+ document.querySelector('.room').classList.toggle('verified',!!step.cleared);
+ el('path').replaceChildren(...history.map(([label,value],i)=>{
+   const item=document.createElement('li');
+   const name=document.createElement('b'), detail=document.createElement('span');
+   name.textContent=label;
+   item.className=i<step.stage||i===4&&step.cleared?'done':i===step.stage?'active':'';
+   if(i===step.stage)item.setAttribute('aria-current','step');
+   detail.textContent=i<step.stage?value:i===step.stage?current[i]:'Pending';
+   item.append(name,detail);
+   return item;
+ }));
+ for(const [id,choice] of [['next',step.next],['alternate',step.alt]]){
+   const button=el(id);
+   button.hidden=!choice;
+   button.textContent=choice?choice[0]:'';
+   button.onclick=choice?()=>show(choice[1]):null;
+ }
+ if(focus){
+   el('next').focus({preventScroll:true});
+   const pane=document.querySelector('.work');
+   if(pane.getBoundingClientRect().top < -10 || el('next').getBoundingClientRect().bottom>innerHeight){
+     (pane.offsetHeight>innerHeight?document.querySelector('.instruction'):pane).scrollIntoView({block:'nearest'});
+   }
+ }
+}
+el('reset').onclick=()=>show('report');
+show('report',false);
+</script>
+</body>
+</html>
